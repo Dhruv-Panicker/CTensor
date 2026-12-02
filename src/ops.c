@@ -84,6 +84,12 @@ Tensor *tensor_matmul(Tensor *a, Tensor *b) {
 		exit(1); 
 	} 
 
+	if(!tensor_is_contiguous(a) || !tensor_is_contiguous(b)) {
+		fprintf(stderr, "tensor_matmul: inputs must be contiguous\n"); 
+		exit(1); 
+	}
+
+
 	//shape dimensions 
 	int M = a->shape[0]; 
 	int K = a->shape[1]; 
@@ -112,7 +118,11 @@ Tensor *tensor_matmul_ikj(Tensor *a, Tensor *b) {
 		fprintf(stderr, "tensor_matmul inner dimensions must match\n"); 
 		exit(1); 
 	} 
-
+	//check if inputs are contiguous
+	if(!tensor_is_contiguous(a) || !tensor_is_contiguous(b)) {
+		fprintf(stderr, "tensor_matmul: inputs must be contiguous\n"); 
+		exit(1); 
+	}
 	//shape dimensions 
 	int M = a->shape[0]; 
 	int K = a->shape[1]; 
@@ -245,4 +255,14 @@ Tensor *tensor_contiguous(Tensor *t) {
 	free(indices); 
 	return c; 
 
+}
+
+//Check if tensor is contiguous in memory
+int tensor_is_contiguous(Tensor *t) {
+	int expected_stride = 1;
+	for (int i = t->ndim - 1; i >= 0; i--) {
+		if (t->strides[i] != expected_stride) return 0;
+		expected_stride *= t->shape[i];
+	}
+	return 1;
 }

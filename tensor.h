@@ -72,6 +72,9 @@ Tensor *tensor_transpose(Tensor *t);
 //Return a new copy of a tensor with contigous data
 Tensor *tensor_contiguous(Tensor *t); 
 
+//Check if tensor is contiguous in memory
+int tensor_is_contiguous(Tensor *t);
+
 /*    activation functions    */ 
 
 //ReLu function sets negative value to 0 
