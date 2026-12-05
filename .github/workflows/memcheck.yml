@@ -1,0 +1,20 @@
+name: memcheck
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  memcheck:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      # Make UBSan abort on the first error so the job fails instead of only printing.
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run tests with AddressSanitizer and UBSan
+        run: make memcheck
