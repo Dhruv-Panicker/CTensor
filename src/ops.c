@@ -210,6 +210,7 @@ Tensor *tensor_transpose(Tensor *t) {
 	} 
 	c->strides = malloc(2 * sizeof(int)); 
 	if(c->strides == NULL) {
+		free(c->shape);
 		free(c); 
 		return NULL; 
 	} 

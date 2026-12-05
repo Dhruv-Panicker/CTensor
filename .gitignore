@@ -15,3 +15,7 @@ tests/test_*
 
 # NOTE: Stage 8 commits compile_commands.json (from `bear make`)
 # so clangd works for anyone who clones the repo — so it is NOT ignored.
+
+# Demo binaries and macOS debug symbol bundles
+demo/benchmark
+*.dSYM/
