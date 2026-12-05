@@ -40,19 +40,25 @@ int main(void) {
 
     /* ---- softmax: outputs sum to 1.0, each in (0,1) ---- */
     {
-        int shape[2] = {1, 5};
+        //update using this shape for this test
+        int shape[2] = {2, 3};
         Tensor *t = tensor_create(shape, 2);
-        float vals[5] = {2.0f, 1.0f, 0.1f, 3.0f, 0.5f};
-        for (int i = 0; i < 5; i++) t->data[i] = vals[i];
+        float vals[6] = {2.0f, 1.0f, 0.1f, 3.0f, 0.5f, 0.2f};
+        for (int i = 0; i < 6; i++) t->data[i] = vals[i];
 
         Tensor *s = softmax(t);
-        float sum = 0.0f;
+        //check each row separately for sum to 1.0
+        for (int r = 0; r < 2; r++) {
+            float row_sum = 0.0f;
+            for (int i = 0; i < 3; i++) {
+                row_sum += s->data[r * 3 + i];
+            }
+            assert(fabsf(row_sum - 1.0f) < 1e-5f);
+        }
+        //check each element is in (0,1)
         for (int i = 0; i < s->size; i++) {
             assert(s->data[i] > 0.0f && s->data[i] < 1.0f);
-            sum += s->data[i];
         }
-        printf("softmax sum = %f\n", sum);
-        assert(fabsf(sum - 1.0f) < 1e-5f);
         printf("[PASS] softmax: outputs in (0,1) and sum to 1.0\n");
 
         tensor_free(s);   // softmax returned a new tensor, we own it
