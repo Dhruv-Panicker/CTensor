@@ -19,3 +19,6 @@ tests/test_*
 # Demo binaries and macOS debug symbol bundles
 demo/benchmark
 *.dSYM/
+
+# C++ version build output
+cpp/build/
