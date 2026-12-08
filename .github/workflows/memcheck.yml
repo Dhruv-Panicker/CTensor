@@ -18,3 +18,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and run tests with AddressSanitizer and UBSan
         run: make memcheck
+
+  memcheck-cpp:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run C++ tests with AddressSanitizer and UBSan
+        run: make -C cpp memcheck

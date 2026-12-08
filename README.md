@@ -69,3 +69,9 @@ layout.
 * Views (reshape, transpose, contiguous)
 * Neural network ops (relu, sigmoid, softmax, linear layer)
 * MLP forward pass demo
+
+## C++ version
+
+`cpp/` contains CTensor++, a C++ version of this library with a templated tensor class,
+shared ownership of data buffers and move semantics. It has its own Makefile and tests.
+See [cpp/README.md](cpp/README.md).
