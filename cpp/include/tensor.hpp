@@ -38,13 +38,21 @@ private:
     }
 
     //create a view constructor using make_shared data pointer
-    Tensor(std::shared_ptr<std::vector<T>> data, const std::vector<int> shape, const std::vector<int> strides) {
-        this->data = data;
-        this->shape = shape;
-        this->strides = strides;
+    Tensor(std::shared_ptr<std::vector<T>> data, std::vector<int> shape, std::vector<int> strides) {
+        this->data = std::move(data);
+        this->shape = std::move(shape);
+        this->strides = std::move(strides);
     }
 
 public: 
+    Tensor() = default;                               // Default constructor
+
+    // Rule of Five
+    ~Tensor() = default;                              // 1. Destructor
+    Tensor(const Tensor&) = default;                 // 2. Copy constructor
+    Tensor& operator=(const Tensor&) = default;      // 3. Copy assignment operator
+    Tensor(Tensor&&) noexcept = default;             // 4. Move constructor
+    Tensor& operator=(Tensor&&) noexcept = default;
     //Constructor
     Tensor(const std::vector<int>& shape) : shape(shape) {
         int size = 1;
@@ -118,6 +126,10 @@ public:
         return *data;
     }
 
+    int tensor_data_use_count() const {
+        return data.use_count();
+    }
+
     //operations 
 
     static Tensor tensor_reshape(const Tensor& t, const std::vector<int>& new_shape) {
@@ -130,7 +142,7 @@ public:
             size *= new_shape[i];
         }
         assert(size == t.tensor_get_size());
-        return Tensor(t.data, new_shape, new_strides);
+        return Tensor(t.data, new_shape, std::move(new_strides));
     }
 
     static Tensor tensor_transpose(const Tensor& t) {
@@ -138,7 +150,7 @@ public:
         std::reverse(new_shape.begin(), new_shape.end());
         std::vector<int> new_strides = t.tensor_get_strides();
         std::reverse(new_strides.begin(), new_strides.end());
-        return Tensor(t.data, new_shape, new_strides);
+        return Tensor(t.data, std::move(new_shape), std::move(new_strides));
     }
     
     //Return a copy of t with its own buffer, laid out in row-major order
